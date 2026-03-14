@@ -1,0 +1,66 @@
+local player = game.Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local humRoot = char:WaitForChild("HumanoidRootPart")
+local camera = workspace.CurrentCamera
+
+local flying = false
+local speed = 50
+
+-- 1. Buton Oluşturma (GUI)
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "FlyGui"
+screenGui.Parent = player.PlayerGui
+
+local flyButton = Instance.new("TextButton")
+flyButton.Size = UDim2.new(0, 70, 0, 70)
+flyButton.Position = UDim2.new(0.8, 0, 0.5, 0) -- Ekranın sağ ortası
+flyButton.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+flyButton.Text = "UÇ"
+flyButton.TextColor3 = Color3.new(1, 1, 1)
+flyButton.Font = Enum.Font.SourceSansBold
+flyButton.TextSize = 25
+flyButton.Parent = screenGui
+
+-- Butonu yuvarlak yapalım
+local uiCorner = Instance.new("UICorner")
+uiCorner.CornerRadius = UDim.new(1, 0)
+uiCorner.Parent = flyButton
+
+-- 2. Uçma Mantığı
+flyButton.MouseButton1Click:Connect(function()
+    flying = not flying
+    
+    if flying then
+        flyButton.Text = "DUR"
+        flyButton.BackgroundColor3 = Color3.fromRGB(255, 85, 85)
+        
+        -- Kuvvetleri ekle
+        local bv = Instance.new("BodyVelocity")
+        bv.Name = "FlightVelocity"
+        bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+        bv.Parent = humRoot
+        
+        local bg = Instance.new("BodyGyro")
+        bg.Name = "FlightGyro"
+        bg.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+        bg.D = 100 -- Yumuşak dönüş
+        bg.Parent = humRoot
+        
+        -- Hareket döngüsü
+        task.spawn(function()
+            while flying do
+                -- Kamera nereye bakıyorsa o yöne uç
+                bv.Velocity = camera.CFrame.LookVector * speed
+                bg.CFrame = camera.CFrame
+                task.wait()
+            end
+            -- Kapatınca temizle
+            bv:Destroy()
+            bg:Destroy()
+        end)
+    else
+        flyButton.Text = "UÇ"
+        flyButton.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+    end
+end)
+
